@@ -32,7 +32,7 @@ export function RPG_MapLevel() {
             </CameraUniformsProvider>
         }
 
-        <TerrainProvider textureUrl="textures/HFs/ff1_hf_1k_test.exr" hf_height={100} hf_size={256}>
+        <TerrainProvider textureUrl="textures/HFs/ff2_hf_1k_test.exr" hf_height={100} hf_size={256}>
             <RPG_Player>
                 <RPG_ParentWorldPositionConstraint>
                     {1 && <RPG_Terrain_Plane />}
@@ -53,7 +53,7 @@ export function RPG_MapLevel() {
 export function RPG_Terrain_Plane() {
     const ref = useRef<THREE.Group>(null!);
 
-    const hf_C = useLoader(THREE.TextureLoader, "textures/HFs/ff1_C.png");
+    const hf_C = useLoader(THREE.TextureLoader, "textures/HFs/ff2_C.png");
     hf_C.wrapS = THREE.RepeatWrapping;
     hf_C.wrapT = THREE.RepeatWrapping;
     hf_C.colorSpace = THREE.SRGBColorSpace;
@@ -195,10 +195,10 @@ export function RPG_Player({ children, show_sphere = true}: PlayerProps) {
     return (
         <>
 
-            <GameObject3D ref={playerRef} name="Player" position={[52, 0, 53]}>
+            <GameObject3D ref={playerRef} name="Player" position={[-50, 0,20]}>
                 {children}
 
-                <LZ_CamerOrientationController default_yaw={150} default_pitch={45}>
+                <LZ_CamerOrientationController default_yaw={130} default_pitch={35}>
                     <RPG_Camera defaultZ={85} />
                 </LZ_CamerOrientationController>
 
