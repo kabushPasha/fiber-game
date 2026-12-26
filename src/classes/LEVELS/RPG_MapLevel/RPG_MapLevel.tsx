@@ -4,6 +4,7 @@ import { WebGPUPostProcessingProvider } from "../../PostProcessing/PostProcessin
 import { SimpleBackground } from "../../shaders/Aurora"
 import { TerrainProvider } from "../../Terrain/TerrainProvider"
 import { FollowPositionXZ } from "./Components/FollowPositionXZ"
+import { RPG_Camera } from "./Camera/RPG_Camera"
 import { RPG_Player } from "./Player/RPG_Player"
 import { RPG_Terrain } from "./Terrain/RPG_Terrain"
 
@@ -24,6 +25,7 @@ export function RPG_MapLevel() {
                     <FollowPositionXZ>
                         <RPG_Terrain colorMap="textures/HFs/ff2_C.png" radius={1500} />
                     </FollowPositionXZ>
+                    <RPG_Camera />
                 </RPG_Player>
             </TerrainProvider>
 

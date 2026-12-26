@@ -1,5 +1,4 @@
 import {  useEffect, useState } from "react";
-import { useMouseLock } from "../Player/MouseLock";
 import { useUI } from "../../components/UIScreenContext";
 
 
@@ -11,14 +10,10 @@ type UI_PanelProps = React.PropsWithChildren & {
 export function UI_Panel({ children, defaultVisible = false }: UI_PanelProps) {
     const [visible, setVisible] = useState(defaultVisible);
 
-    const mouseLock = useMouseLock();
-
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
             if (e.key === "l" || e.key == "д") {
                 setVisible(!visible)
-                if (!visible) mouseLock.unlock();
-                else mouseLock.lock();
             };
         }
 

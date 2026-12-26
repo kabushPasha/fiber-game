@@ -6,8 +6,6 @@ import { useTerrain } from "../Terrain/TerrainProvider";
 export function MoveByVel({ speed = 1 }: { speed?: number }) {
     const { objectRef } = useGameObject3D()
 
-    const force = new THREE.Vector3(0, -30, 0);
-
     useFrame((_, delta) => {
         const obj = objectRef.current
         if (!obj) return
@@ -16,40 +14,25 @@ export function MoveByVel({ speed = 1 }: { speed?: number }) {
 
         // Move object
         obj.position.addScaledVector(vel, delta * speed)
-        // Gravity
-        vel.addScaledVector(force, delta)
     }, -6)
 
     return null
 }
 
-export function GroundClamp() {
+export function GroundSnap() {
     const { objectRef } = useGameObject3D()
-    const terrain = useTerrain() // may be undefined
+    const terrain = useTerrain()
     const worldPos = new THREE.Vector3()
 
     useFrame(() => {
         const obj = objectRef.current
-        if (!obj || !obj.userData.vel) return
+        if (!obj) return
 
-        // Get world position
         obj.getWorldPosition(worldPos)
-
-        // Determine ground height
-        const groundY = terrain ? terrain.getHeightAtPos(worldPos) : 0
-
-        if (worldPos.y <= groundY) {
-            obj.position.y = groundY
-            obj.userData.vel.y = Math.max( obj.userData.vel.y, 0)
-            obj.userData.canJump = true
-            obj.userData.grounded = true                        
-        }
-        else {
-            obj.userData.grounded = false            
-        }
-
-        obj.userData.ground_distance = obj.position.y - groundY;
-    })
+        worldPos.y = terrain.getHeightAtPos(worldPos)
+        obj.position.copy(obj.parent ? obj.parent.worldToLocal(worldPos) : worldPos)
+        if (obj.userData.vel) obj.userData.vel.y = 0
+    }, -5.5) // After movement (-6), before terrain tracking (-5) and camera (0).
 
     return null
 }

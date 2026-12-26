@@ -3,10 +3,8 @@ import { Sphere, useKeyboardControls } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
 import { GameObject3D } from "../../../GameObjectContext"
-import { useMouseLock } from "../../../Player/MouseLock"
 import { usePlayer } from "../../../Player/PlayerContext"
-import { GroundClamp, MoveByVel } from "../../../Player/PlayerPhysics"
-import { RPG_Camera } from "./RPG_Camera"
+import { GroundSnap, MoveByVel } from "../../../Player/PlayerPhysics"
 
 interface PlayerProps {
     children?: ReactNode
@@ -32,8 +30,6 @@ export function RPG_Player({
 
     const [, get] = useKeyboardControls()
 
-    const { isLocked, lockOnClick } = useMouseLock()
-
     const currentSpeed = useRef(speed)
 
     const orient = new THREE.Quaternion()
@@ -41,8 +37,6 @@ export function RPG_Player({
     const player_right = new THREE.Vector3()
 
     useFrame((_, delta) => {
-        if (!(isLocked || !lockOnClick)) return
-
         const { forward, backward, left, right, shift } = get()
 
         // Target Speed
@@ -82,10 +76,9 @@ export function RPG_Player({
 
     return (
         <GameObject3D ref={playerRef} name="Player" position={position}>
-            {children}
             <MoveByVel />
-            <GroundClamp />
-            <RPG_Camera />
+            <GroundSnap />
+            {children}
             {showSphere && <Sphere scale={0.5} />}
         </GameObject3D>
     )
