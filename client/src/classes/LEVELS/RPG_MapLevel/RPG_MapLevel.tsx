@@ -21,7 +21,6 @@ import { SmoothChild } from "../../ParentConstraints/SmoothChild";
 
 
 export function RPG_MapLevel() {
-
     return <>
         {1 &&
             <CameraUniformsProvider>
@@ -37,13 +36,11 @@ export function RPG_MapLevel() {
                 <RPG_ParentWorldPositionConstraint>
                     {1 && <RPG_Terrain_Plane />}
                 </RPG_ParentWorldPositionConstraint>
-
                 <MoveByVel />
                 <GroundClamp />
             </RPG_Player>
 
         </TerrainProvider>
-
         {1 && <SimpleBackground />}
     </>
 }
@@ -120,7 +117,6 @@ export function RPG_Terrain_Plane() {
         </group>
     );
 }
-
 
 const SPEED = 10
 const SPRINT_SPEED = 45 // sprint speed
