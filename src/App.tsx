@@ -15,7 +15,7 @@ import { LoadingScreen } from "./components/LoadingScreen"
 import { UI_Panel } from "./classes/UI_Panels/UI_Panel"
 import { Badge } from "react-bootstrap"
 import { RPG_MapLevel } from "./classes/LEVELS/RPG_MapLevel/RPG_MapLevel"
-import { RPG_RoomLevel } from "./classes/LEVELS/RPG_MapLevel/RPG_RoomLevel"
+import { RPG_RoomLevel } from "./classes/LEVELS/RPG_RoomLevel/RPG_RoomLevel"
 
 extend({ MeshStandardNodeMaterial })
 
