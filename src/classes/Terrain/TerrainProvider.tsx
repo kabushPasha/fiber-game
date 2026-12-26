@@ -28,6 +28,7 @@ export type TerrainData = {
     hf_tex: THREE.Texture;
     hf_nml?: THREE.Texture;
     getHeightAtPos: (worldPos: THREE.Vector3) => number;
+    getGradientAtPos: (worldPos: THREE.Vector3, target: THREE.Vector3) => THREE.Vector3;
     tsl_sampleHeight: ShaderNodeFn<[Node]>
     tsl_sampleN: ShaderNodeFn<[Node]>
     tsl_sampleColor: ShaderNodeFn<[Node]>
@@ -137,6 +138,17 @@ export function TerrainProvider(_props: TerrainProps) {
             return h * hf_height;
         }
 
+        // World X maps to heightmap rows, Z to columns.
+        const dx = hf_size / (height - 1);
+        const dz = hf_size / (width - 1);
+        const sample = new THREE.Vector3();
+
+        function getGradientAtPos({ x, z }: THREE.Vector3, target: THREE.Vector3) {
+            const dhdx = (getHeightAtPos(sample.set(x + dx, 0, z)) - getHeightAtPos(sample.set(x - dx, 0, z))) / (2 * dx);
+            const dhdz = (getHeightAtPos(sample.set(x, 0, z + dz)) - getHeightAtPos(sample.set(x, 0, z - dz))) / (2 * dz);
+            return target.set(dhdx, 0, dhdz);
+        }
+
         const tsl_ws2sample = Fn(([worldPos]: [Node]) => {
             return worldPos.zx.div(hf_size).add(-0.5).mul(vec2(1, -1));
         })
@@ -168,6 +180,7 @@ export function TerrainProvider(_props: TerrainProps) {
             hf_tex,
             hf_nml,
             getHeightAtPos,
+            getGradientAtPos,
             tsl_sampleHeight,
             tsl_sampleN,
             tsl_sampleColor,
