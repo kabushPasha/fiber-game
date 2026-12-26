@@ -3,8 +3,6 @@ import * as THREE from "three/webgpu";
 import { useThree, useFrame } from "@react-three/fiber";
 import { pass, mrt, output, metalness, emissive, normalView, directionToColor, velocity, sample, colorToDirection } from "three/tsl";
 
-
-
 export type PrePassData = {
     prePass: THREE.PassNode;
     prePassNormal: THREE.Node;
@@ -40,7 +38,6 @@ export function WebGPUPostProcessingProvider({ children }: Props) {
 
     // Registry of mounted effects
     const effectsRef = useRef<((currentNode: any) => any)[]>([]);
-
 
     // Rebuild the chain by running all mounted effects in order
     const runEffects = () => {
@@ -103,7 +100,6 @@ export function WebGPUPostProcessingProvider({ children }: Props) {
         };
         prePassRef.current = prePassData;
 
-
         // PostProcessing setup
         // @ts-ignore
         const postProcessing = new THREE.PostProcessing(renderer);
@@ -118,8 +114,6 @@ export function WebGPUPostProcessingProvider({ children }: Props) {
             effectsRef.current = [];
         };
     }, [renderer, scene]);
-
-
 
     // Render each frame
     useFrame(({ gl }) => {
@@ -164,7 +158,6 @@ export function PostProcessingEffect(effectFn: (currentNode: any) => any) {
         }
     }, [])
 
-
     useEffect(() => {
         if (id.current === null) {
             id.current = effectsRef.length;
@@ -177,27 +170,3 @@ export function PostProcessingEffect(effectFn: (currentNode: any) => any) {
 
     }, [effectFn]);
 }
-
-
-// EFFECTS Implementations -------------------------------
-
-export function NormalView() {
-    const { scenePass } = useWebGPUPostProcessing();
-
-    PostProcessingEffect(() => {
-        if (!scenePass) return null;
-        return scenePass.getTextureNode("normal");
-    });
-
-    return null;
-}
-
-export function Desaturate() {
-    PostProcessingEffect((inputNode) => {
-        if (!inputNode) return null;
-        return inputNode.zzz;
-    });
-
-    return null;
-}
-

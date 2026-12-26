@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { TextureLoader } from "three";
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
-import { Fn, texture, uniform, vec2, vec3 } from "three/tsl";
+import { Fn, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import type { ShaderNodeFn } from "three/src/nodes/TSL.js";
 import { useTerrainControlsUI } from "./TerrainControlsLeva";
@@ -26,7 +26,7 @@ export type TerrainData = {
     hf_height: number;
     hf_size: number;
     hf_tex: THREE.Texture;
-    hf_nml: THREE.Texture;
+    hf_nml?: THREE.Texture;
     getHeightAtPos: (worldPos: THREE.Vector3) => number;
     tsl_sampleHeight: ShaderNodeFn<[Node]>
     tsl_sampleN: ShaderNodeFn<[Node]>
@@ -47,6 +47,7 @@ export function useTerrain() {
 /** PROVIDER */
 export type TerrainProps = {
     textureUrl: string;
+    normalMap?: THREE.Texture;
     hf_size?: number;
     hf_height?: number;
     children?: React.ReactNode;
@@ -89,10 +90,7 @@ export function TerrainProvider(_props: TerrainProps) {
     //hf_tex.magFilter = THREE.NearestFilter;
     //hf_tex.generateMipmaps = false;
 
-    const hf_nml = useLoader(TextureLoader, "textures/HFs/height_N.png");
-    hf_nml.wrapS = THREE.RepeatWrapping;
-    hf_nml.wrapT = THREE.RepeatWrapping;
-    hf_nml.colorSpace = THREE.NoColorSpace;
+    const hf_nml = _props.normalMap;
 
     const image = hf_tex.image as { width: number; height: number; };
     const { width, height } = image;
@@ -150,15 +148,13 @@ export function TerrainProvider(_props: TerrainProps) {
         })
 
         const tsl_sampleN = Fn(([worldPos]: [Node]) => {
-            const samplePos = tsl_ws2sample(worldPos);
-            const hf_N = texture(hf_nml, samplePos);
-            return hf_N;
+            // Flat tangent-space normal encoded as RGBA.
+            if (!hf_nml) return vec4(0.5, 0.5, 1, 1);
+            return texture(hf_nml, tsl_ws2sample(worldPos));
         })
 
         // @ts-ignore
         const tsl_sampleColor = Fn(([worldPos]: [Node]) => {
-            //const hf_N = texture(hf_nml, samplePos);
-            //return hf_N;
             return uniforms.color;
         })
 
@@ -178,7 +174,7 @@ export function TerrainProvider(_props: TerrainProps) {
             tsl_ws2sample
         };
 
-    }, [heights, width, height, hf_size, hf_height, hf_tex]);
+    }, [heights, width, height, hf_size, hf_height, hf_tex, hf_nml]);
 
     return (
         <TerrainContext.Provider value={terrainData}>

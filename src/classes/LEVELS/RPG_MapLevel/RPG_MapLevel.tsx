@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { GroundClamp, MoveByVel } from "../../Player/PlayerPhysics";
-import { CameraUniformsProvider } from "../../PostProcessing/cameraUniformsContext";
 import { PP_Vignette } from "../../PostProcessing/Effects/PP_Dof";
 import { PP_FogPass } from "../../PostProcessing/Effects/PP_FogPass";
 import { WebGPUPostProcessingProvider } from "../../PostProcessing/PostProcessingContext";
 import { SimpleBackground } from "../../shaders/Aurora";
 import { TerrainProvider, useTerrain } from "../../Terrain/TerrainProvider";
-
 
 import * as THREE from "three";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
@@ -19,17 +17,12 @@ import { GameObject3D } from "../../GameObjectContext";
 import { LZ_CamerOrientationController } from "../../Player/CameraController";
 import { SmoothChild } from "../../ParentConstraints/SmoothChild";
 
-
 export function RPG_MapLevel() {
     return <>
-        {1 &&
-            <CameraUniformsProvider>
-                <WebGPUPostProcessingProvider >
-                    <PP_FogPass density={0.005} heightFalloff={0.02} start_distance={150} />
-                    <PP_Vignette />
-                </WebGPUPostProcessingProvider>
-            </CameraUniformsProvider>
-        }
+        <WebGPUPostProcessingProvider >
+            <PP_FogPass density={0.005} heightFalloff={0.02} start_distance={150} />
+            <PP_Vignette />
+        </WebGPUPostProcessingProvider>
 
         <TerrainProvider textureUrl="textures/HFs/ff2_hf_1k_test.exr" hf_height={100} hf_size={256}>
             <RPG_Player>
@@ -44,8 +37,6 @@ export function RPG_MapLevel() {
         {1 && <SimpleBackground />}
     </>
 }
-
-
 
 export function RPG_Terrain_Plane() {
     const ref = useRef<THREE.Group>(null!);
@@ -107,7 +98,6 @@ export function RPG_Terrain_Plane() {
 
         return mat;
     }, [hf_size, width, tsl_sampleHeight, hf_C]);
-
 
     return (
         <group name="TerrainPlane" ref={ref} >
@@ -182,7 +172,6 @@ export function RPG_Player({ children, show_sphere = true}: PlayerProps) {
 
     }, -10)
 
-
     useEffect(() => {
         if (!playerRef.current.userData.vel)
             playerRef.current.userData.vel = new THREE.Vector3(0, 0, 0)
@@ -204,7 +193,6 @@ export function RPG_Player({ children, show_sphere = true}: PlayerProps) {
         </>
     )
 }
-
 
 type SmoothCameraProps = {
     smooth?: number,
@@ -248,7 +236,6 @@ export function RPG_Camera({
         </>
     )
 }
-
 
 type WorldPositionConstraintProps = React.PropsWithChildren<{}>
 

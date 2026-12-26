@@ -6,8 +6,7 @@ import { degToRad } from "three/src/math/MathUtils.js";
 import { folder, useControls } from "leva";
 import { DoubleSide, TextureLoader } from "three";
 import * as THREE from "three";
-import { Sphere, useKeyboardControls } from "@react-three/drei";
-
+import { useKeyboardControls } from "@react-three/drei";
 
 export function RPG_RoomLevel() {
     const object = useLoader(
@@ -15,12 +14,10 @@ export function RPG_RoomLevel() {
         'models/Level/RPG_Geo/room_001.obj'
     )
 
-
     const texture = useLoader(
         TextureLoader,
         'models/Level/RPG_Geo/test_bg.png'
     )
-
 
     useEffect(() => {
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -34,7 +31,6 @@ export function RPG_RoomLevel() {
             }
         })
     }, [object, texture])
-
 
     const { camera } = useThree()
 
@@ -70,7 +66,6 @@ export function RPG_RoomLevel() {
         camera.zoom = controls.zoom
         camera.updateProjectionMatrix()
     }, [camera, controls])
-
 
     const [, get] = useKeyboardControls()
 
@@ -144,7 +139,6 @@ export function RPG_RoomLevel() {
                     />
                 </mesh>
             }
-
 
             <mesh ref={sphereRef} position={[0, 0, 0]}>
                 <sphereGeometry args={[0.5, 24, 24]} />
