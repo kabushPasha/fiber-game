@@ -1,10 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react"
-import { Sphere, useKeyboardControls } from "@react-three/drei"
-import { useFrame } from "@react-three/fiber"
-import * as THREE from "three"
+import { useLayoutEffect, useRef, type ReactNode } from "react"
+import { Sphere } from "@react-three/drei"
+import type { Group } from "three"
 import { GameObject3D } from "../../../GameObjectContext"
 import { usePlayer } from "../../../Player/PlayerContext"
 import { GroundSnap, MoveByVel } from "../../../Player/PlayerPhysics"
+import { RPG_PlayerMovement } from "./RPG_PlayerMovement"
 
 interface PlayerProps {
     children?: ReactNode
@@ -21,62 +21,27 @@ export function RPG_Player({
     sprintSpeed = 45,
     showSphere = true,
 }: PlayerProps) {
-    const playerRef = useRef<THREE.Group>(null!);
-    const { setPlayer } = usePlayer()
+    const playerRef = useRef<Group>(null!)
+    const player = usePlayer()
 
-    useEffect(() => {
-        if (playerRef.current) setPlayer(playerRef.current)
-    }, [playerRef, setPlayer])
+    useLayoutEffect(() => {
+        player.speed = speed
+        player.sprintSpeed = sprintSpeed
+        if (!player.object) player.currentSpeed = speed
+    }, [player, speed, sprintSpeed])
 
-    const [, get] = useKeyboardControls()
-
-    const currentSpeed = useRef(speed)
-
-    const orient = new THREE.Quaternion()
-    const player_forward = new THREE.Vector3()
-    const player_right = new THREE.Vector3()
-
-    useFrame((_, delta) => {
-        const { forward, backward, left, right, shift } = get()
-
-        // Target Speed
-        const targetSpeed = shift ? sprintSpeed : speed
-        currentSpeed.current = THREE.MathUtils.damp(currentSpeed.current, targetSpeed, 10, delta)
-
-        playerRef.current.getWorldQuaternion(orient)
-        player_forward.set(0, 0, -1).applyQuaternion(orient)
-        player_right.set(1, 0, 0).applyQuaternion(orient)
-
-        // Input Vectors
-        const z = (Number(forward) - Number(backward))
-        const x = (Number(right) - Number(left))
-
-        // construct move
-        const move = new THREE.Vector3()
-        move.addScaledVector(player_forward, z)
-        move.addScaledVector(player_right, x)
-
-        const vel = playerRef.current.userData.vel
-
-        if (move.lengthSq() > 0) {
-            move.normalize().multiplyScalar(currentSpeed.current)
-            vel.x = move.x
-            vel.z = move.z
-        } else {
-            vel.x = 0
-            vel.z = 0
+    useLayoutEffect(() => {
+        player.object = playerRef.current
+        return () => {
+            player.object = null
+            player.resetMovement()
         }
-
-    }, -10)
-
-    useEffect(() => {
-        if (!playerRef.current.userData.vel)
-            playerRef.current.userData.vel = new THREE.Vector3(0, 0, 0)
-    }, [playerRef])
+    }, [player])
 
     return (
         <GameObject3D ref={playerRef} name="Player" position={position}>
-            <MoveByVel />
+            <RPG_PlayerMovement />
+            <MoveByVel velocity={player.velocity} />
             <GroundSnap />
             {children}
             {showSphere && <Sphere scale={0.5} />}
