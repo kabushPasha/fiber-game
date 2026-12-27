@@ -1,25 +1,12 @@
 import { useFrame } from "@react-three/fiber"
-import { useGameObject3D } from "../GameObjectContext"
-import * as THREE from "three";
-import { useTerrain } from "../Terrain/TerrainProvider";
-
-export function MoveByVel({ velocity }: { velocity: THREE.Vector3 }) {
-    const { objectRef } = useGameObject3D()
-
-    useFrame((_, delta) => {
-        const obj = objectRef.current
-        if (!obj) return
-
-        obj.position.addScaledVector(velocity, delta)
-    }, -6)
-
-    return null
-}
+import { Vector3 } from "three"
+import { useGameObject3D } from "../../../../GameObjectContext"
+import { useTerrain } from "../../../../Terrain/TerrainProvider"
 
 export function GroundSnap({ body }: { body: { isFalling: boolean } }) {
     const { objectRef } = useGameObject3D()
     const terrain = useTerrain()
-    const worldPos = new THREE.Vector3()
+    const worldPos = new Vector3()
 
     useFrame(() => {
         const obj = objectRef.current

@@ -1,9 +1,8 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useMemo } from "react";
 import * as THREE from "three";
 import { TextureLoader } from "three";
 import { useLoader } from "@react-three/fiber";
-import { useMemo } from "react";
-import { Fn, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { Fn, texture, vec2, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import type { ShaderNodeFn } from "three/src/nodes/TSL.js";
 import { useTerrainControlsUI } from "./TerrainControlsLeva";
@@ -31,7 +30,6 @@ export type TerrainData = {
     getGradientAtPos: (worldPos: THREE.Vector3, target: THREE.Vector3) => THREE.Vector3;
     tsl_sampleHeight: ShaderNodeFn<[Node]>
     tsl_sampleN: ShaderNodeFn<[Node]>
-    tsl_sampleColor: ShaderNodeFn<[Node]>
     tsl_ws2sample: ShaderNodeFn<[Node]>
 };
 
@@ -53,28 +51,12 @@ export type TerrainProps = {
     hf_height?: number;
     children?: React.ReactNode;
     showUI?: boolean;
-    color?: string;
 };
 
 export function TerrainProvider(_props: TerrainProps) {
 
-    const { textureUrl, hf_size, hf_height, children, color } = useTerrainControlsUI(_props);
-
-    const uniforms = useMemo(
-        () => ({
-            color: uniform(vec3(0.3, 0.9, 0.6)),
-        }),
-        []
-    );
-
-    // Update Uniforms
-    useEffect(() => {
-        const c = new THREE.Color(color);
-        uniforms.color.value.set(c.r, c.g, c.b);
-    }, [color])
-
-
-    //const hf_tex = useLoader(TextureLoader, textureUrl);
+    const { textureUrl, children } = _props;
+    const { hf_size, hf_height } = useTerrainControlsUI(_props);
     const isExr = /\.exr$/i.test(textureUrl.split(/[?#]/)[0]);
 
     const hf_tex = useLoader(
@@ -165,12 +147,6 @@ export function TerrainProvider(_props: TerrainProps) {
             return texture(hf_nml, tsl_ws2sample(worldPos));
         })
 
-        // @ts-ignore
-        const tsl_sampleColor = Fn(([worldPos]: [Node]) => {
-            return uniforms.color;
-        })
-
-
         return {
             heights,
             width,
@@ -183,7 +159,6 @@ export function TerrainProvider(_props: TerrainProps) {
             getGradientAtPos,
             tsl_sampleHeight,
             tsl_sampleN,
-            tsl_sampleColor,
             tsl_ws2sample
         };
 
