@@ -6,7 +6,8 @@ import { KeyboardControls, Stats } from "@react-three/drei"
 import { UIScreenProvider } from "./components/UIScreenContext"
 import { extend } from "@react-three/fiber"
 import { MeshStandardNodeMaterial, } from "three/webgpu"
-import { useCallback, useEffect, useState } from "react"
+import { Suspense, useEffect } from "react"
+import { useGameStore } from "./classes/LEVELS/GameStore"
 import { Leva } from 'leva';
 import { PlayerProvider } from "./classes/Player/PlayerContext"
 import AspectRatioCanvas from "./components/AspectRationCanvas"
@@ -14,7 +15,7 @@ import { LoadingScreen } from "./components/LoadingScreen"
 import { UI_Panel } from "./classes/UI_Panels/UI_Panel"
 import { Badge } from "react-bootstrap"
 import { RPG_MapLevel } from "./classes/LEVELS/RPG_MapLevel/RPG_MapLevel"
-import { RPG_RoomLevel } from "./classes/LEVELS/RPG_RoomLevel/RPG_RoomLevel"
+import { RoomLayer } from "./classes/LEVELS/RPG_RoomLevel/RPG_RoomLevel"
 
 extend({ MeshStandardNodeMaterial })
 
@@ -31,14 +32,7 @@ export const inputMap = [
 
 const App = () => {
 
-  const [loading, setLoading] = useState(true);
-  const [level, setLevel] = useState(27)
-
-  const pickLevel = useCallback((level: number) => {
-    setLoading(true)
-    setLevel(-1)
-    setTimeout(() => setLevel(level), 0)
-  }, [])
+  const { loading, level, spawn, track, locationId, setLocationId, pickLevel, onLoaded } = useGameStore()
 
   return (
     <>
@@ -66,7 +60,6 @@ const App = () => {
               return renderer
             }}
             style={{ background: "black" }}
-            key={level}
           >
             <Stats />
 
@@ -80,18 +73,30 @@ const App = () => {
                 </UI_Panel>
 
                 {/** LEVELS */}
-                {level == 27 && <RPG_MapLevel />}
-                {level == 28 && <RPG_RoomLevel />}
+                <RPG_MapLevel active={level === 27} spawn={spawn} track={track} onNearby={setLocationId} />
+                <Suspense fallback={null}>
+                  <RoomLayer active={level === 28} />
+                  <EverythingIsLoaded key={level} onLoaded={onLoaded} />
+                </Suspense>
 
               </KeyboardControls>
             </PlayerProvider>
 
-            {level != -1 && <EverythingIsLoaded onLoaded={() => { setLoading(false) }} />}
 
           </Canvas>
         </AspectRatioCanvas>
       </UIScreenProvider>
 
+      {!loading && (level === 28 || locationId !== null) && (
+        <div style={{
+          position: "fixed", left: "50%", bottom: "12%", transform: "translateX(-50%)",
+          background: "#101922eb", color: "white", border: "1px solid #ffdc8599",
+          borderRadius: 10, padding: "8px 16px", pointerEvents: "none", zIndex: 20,
+        }}>
+          {locationId !== null && <span style={{ color: "#ffdc85" }}>Локация {locationId} · </span>}
+          <kbd>R</kbd> {level === 27 ? "Войти" : "Вернуться на карту"}
+        </div>
+      )}
       <LoadingScreen loading={loading} />
 
     </>

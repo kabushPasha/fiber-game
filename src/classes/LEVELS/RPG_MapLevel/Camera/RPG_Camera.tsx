@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react"
+import type { MapSession } from "../../GameStore"
 import { useFrame, useThree } from "@react-three/fiber"
 import { useControls } from "leva"
 import { MathUtils } from "three"
 import { useGameObject3D } from "../../../GameObjectContext"
 
 interface CameraProps {
+    track: MapSession["track"]
     mouseControls?: boolean
     turnStep?: number
     turnDuration?: number
@@ -21,6 +23,7 @@ interface CameraProps {
 }
 
 export function RPG_Camera({
+    track,
     mouseControls = false,
     turnStep = 30,
     turnDuration = 0.3,
@@ -37,7 +40,7 @@ export function RPG_Camera({
 }: CameraProps) {
     const { objectRef: playerRef } = useGameObject3D()
     const canvas = useThree(state => state.gl.domElement)
-    const controls = useControls("Camera", {
+    const [controls, setControls] = useControls("Camera", () => ({
         mouseControls: { value: mouseControls, label: "Mouse Controls" },
         distance: {
             value: distance, label: "Default Zoom", min: minDistance,
@@ -47,12 +50,16 @@ export function RPG_Camera({
         pitch: { value: pitch, label: "Default Pitch (°)", min: -90, max: 90, step: 1 },
         turnStep: { value: turnStep, min: 1, max: 180, step: 1, label: "Q/E step (°)" },
         turnDuration: { value: turnDuration, min: 0.1, max: 1, step: 0.05, label: "Q/E duration (s)" },
-    }, [mouseControls, turnStep, turnDuration, distance, minDistance, maxDistance, pitch])
+    }), [mouseControls, turnStep, turnDuration, distance, minDistance, maxDistance, pitch])
     const turns = useRef<{ angle: number, duration: number, elapsed: number }[]>([])
     const tilt = useRef(-MathUtils.degToRad(pitch))
     const pivotY = useRef<number | null>(null)
     const currentDistance = useRef(distance)
     const targetDistance = useRef(distance)
+
+    useEffect(() => {
+        setControls({ pitch, distance })
+    }, [setControls, pitch, distance])
 
     useEffect(() => {
         const player = playerRef.current
@@ -141,6 +148,9 @@ export function RPG_Camera({
 
         currentDistance.current += (targetDistance.current - currentDistance.current) * zoomSmooth
         camera.translateZ(currentDistance.current)
+
+        track(player.position, MathUtils.radToDeg(player.rotation.y),
+            -MathUtils.radToDeg(tilt.current), currentDistance.current)
     })
 
     return null

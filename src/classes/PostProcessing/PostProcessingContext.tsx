@@ -28,9 +28,9 @@ export function useWebGPUPostProcessing() {
     return context;
 }
 
-interface Props { children?: ReactNode }
+interface Props { children?: ReactNode; active?: boolean }
 
-export function WebGPUPostProcessingProvider({ children }: Props) {
+export function WebGPUPostProcessingProvider({ children, active = true }: Props) {
     const { gl: renderer, scene, camera } = useThree();
     const postProcessingRef = useRef<THREE.PostProcessing | null>(null);
     const scenePassRef = useRef<THREE.PassNode | null>(null);
@@ -117,6 +117,7 @@ export function WebGPUPostProcessingProvider({ children }: Props) {
 
     // Render each frame
     useFrame(({ gl }) => {
+        if (!active) return;
         if (scenePassRef.current) { scenePassRef.current.camera = camera; }
 
         if (postProcessingRef.current) {

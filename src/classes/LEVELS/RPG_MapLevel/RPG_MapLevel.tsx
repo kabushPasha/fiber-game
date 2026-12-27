@@ -1,3 +1,5 @@
+import type { MapSession } from "../GameStore"
+import { LocationManager } from "./Locations/LocationManager"
 import { PP_Vignette } from "../../PostProcessing/Effects/PP_Dof"
 import { PP_FogPass } from "../../PostProcessing/Effects/PP_FogPass"
 import { WebGPUPostProcessingProvider } from "../../PostProcessing/PostProcessingContext"
@@ -8,10 +10,17 @@ import { RPG_Camera } from "./Camera/RPG_Camera"
 import { RPG_Player } from "./Player/RPG_Player"
 import { RPG_Terrain } from "./Terrain/RPG_Terrain"
 
-export function RPG_MapLevel() {
+const WORLD_RADIUS = 1500
+
+interface MapProps extends MapSession {
+    active: boolean
+    onNearby: (id: number | null) => void
+}
+
+export function RPG_MapLevel({ active, spawn, track, onNearby }: MapProps) {
     return (
         <>
-            <WebGPUPostProcessingProvider>
+            <WebGPUPostProcessingProvider active={active}>
                 <PP_FogPass density={0.005} heightFalloff={0.02} start_distance={150} />
                 <PP_Vignette />
             </WebGPUPostProcessingProvider>
@@ -21,12 +30,13 @@ export function RPG_MapLevel() {
                 hf_height={100}
                 hf_size={256}
             >
-                <RPG_Player position={[-50, 0, 20]}>
+                <RPG_Player active={active} position={spawn.position}>
                     <FollowPositionXZ>
-                        <RPG_Terrain colorMap="textures/HFs/ff2_C.png" radius={1500} />
+                        <RPG_Terrain colorMap="textures/HFs/ff2_C.png" radius={WORLD_RADIUS} />
                     </FollowPositionXZ>
-                    <RPG_Camera />
+                    {active && <RPG_Camera track={track} yaw={spawn.yaw} pitch={spawn.pitch} distance={spawn.distance} />}
                 </RPG_Player>
+                {active && <LocationManager onNearby={onNearby} radius={WORLD_RADIUS} />}
             </TerrainProvider>
 
             <SimpleBackground />

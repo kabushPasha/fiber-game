@@ -1,12 +1,24 @@
-import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { SimpleBackground } from "../../shaders/Aurora";
+import { createPortal, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OBJLoader } from "three/examples/jsm/Addons.js";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { folder, useControls } from "leva";
 import { DoubleSide, TextureLoader } from "three";
 import * as THREE from "three";
 import { useKeyboardControls } from "@react-three/drei";
+
+// A separate scene keeps the map's camera, background and GPU buffers intact.
+export function RoomLayer({ active }: { active: boolean }) {
+    const [scene] = useState(() => new THREE.Scene())
+    const [camera] = useState(() => new THREE.PerspectiveCamera(50, 2.35))
+    const size = useThree(state => state.size)
+    useLayoutEffect(() => {
+        camera.aspect = size.width / size.height
+        camera.updateProjectionMatrix()
+    }, [camera, size.width, size.height])
+
+    return createPortal(active ? <RPG_RoomLevel /> : null, scene, { camera })
+}
 
 export function RPG_RoomLevel() {
     const object = useLoader(
@@ -19,20 +31,24 @@ export function RPG_RoomLevel() {
         'models/Level/RPG_Geo/test_bg.png'
     )
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         texture.colorSpace = THREE.SRGBColorSpace;
-
+        const material = new THREE.MeshBasicMaterial({ map: texture, side: DoubleSide })
+        const originals = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
         object.traverse((child) => {
             if (child instanceof THREE.Mesh) {
-                child.material = new THREE.MeshBasicMaterial({
-                    map: texture,
-                    side: DoubleSide,
-                })
+                originals.set(child, child.material)
+                child.material = material
             }
         })
+        return () => {
+            originals.forEach((original, mesh) => { mesh.material = original })
+            material.dispose()
+        }
     }, [object, texture])
 
     const { camera } = useThree()
+    useFrame(({ gl, scene }) => gl.render(scene, camera), 1)
 
     const controls = useControls('Camera', {
         Position: folder({
@@ -49,7 +65,7 @@ export function RPG_RoomLevel() {
         zoom: { value: 1.6, min: 0.1, max: 5, step: 0.1 },
     })
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         camera.position.set(
             controls.posX,
             controls.posY,
@@ -122,7 +138,6 @@ export function RPG_RoomLevel() {
 
     return (
         <>
-            {false && <SimpleBackground />}
             <primitive object={object} />
 
             {1 &&
